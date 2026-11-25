@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="/css/site.min.b5d1a396e60740e648c2057758b24b627194ec61aefddcbcc95b748a166c2e35.css" integrity="sha256-tdGjluYHQOZIwgV3WLJLYnGU7GGu/dy8yVt0ihZsLjU=">
+  <link rel="stylesheet" href="/css/site.min.a704d154437569e986c091827f20eb563bcfcfd58ac9a72bf2e97989b7d39544.css" integrity="sha256-pwTRVEN1aemGwJGCfyDrVjvPz9WKyacr8ul5ibfTlUQ=">
   <title>Danilo Arantes</title>
 </head>
 
@@ -100,12 +100,67 @@
       <a class="btn btn-contorno" href="#serie">Assistir às aulas</a>
     </div>
   </div>
-  
-<div class="foto">
-  <span class="foto-fundo foto-fundo-1" aria-hidden="true"></span>
-  <span class="foto-fundo foto-fundo-2" aria-hidden="true"></span>
-  <img src="/imagens/danilo.jpg" alt="Foto de Danilo Arantes" width="600" height="660">
+  <div class="terminal-caixa" aria-hidden="true">
+  <span class="foto-fundo foto-fundo-1"></span>
+  <span class="foto-fundo foto-fundo-2"></span>
+  <div class="terminal">
+    <div class="terminal-barra">
+      <i></i><i></i><i></i>
+      <span>danilo@debian: ~</span>
+    </div>
+    <pre class="terminal-corpo" data-terminal><span class="t-p">$</span> uname -sr
+Linux 6.1.0-28-amd64
+<span class="t-p">$</span> systemctl is-active nginx
+<span class="t-ok">active</span>
+<span class="t-p">$</span> <i class="cursor"></i></pre>
+  </div>
 </div>
+<script>
+  (function () {
+    var tela = document.querySelector('[data-terminal]');
+    if (!tela || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    
+    var sessoes = [
+      [['uname -sr', 'Linux 6.1.0-28-amd64'],
+       ['systemctl is-active nginx', '+active']],
+      [['ip -br addr', 'lo      UNKNOWN  127.0.0.1/8\nenp0s3  UP       192.168.0.10/24\nbond0   UP       10.0.0.2/24']],
+      [['ping -c 2 debian.org', '64 bytes: icmp_seq=1 ttl=54 time=12.4 ms\n64 bytes: icmp_seq=2 ttl=54 time=11.9 ms\n+2 packets transmitted, 2 received, 0% loss']],
+      [['docker ps --format "{{.Names}}: {{.Status}}"', 'web: Up 3 hours\nmariadb: Up 3 hours'],
+       ['mysql -e "SELECT COUNT(*) FROM alunos;"', '42']],
+      [['sudo apt update', 'Lendo listas de pacotes... Pronto\n+Todos os pacotes estão atualizados.']]
+    ];
+
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function saida(txt) {
+      return txt.split('\n').map(function (l) {
+        return l[0] === '+' ? '<span class="t-ok">' + esc(l.slice(1)) + '</span>' : esc(l);
+      }).join('\n') + '\n';
+    }
+    var prompt = '<span class="t-p">$</span> ';
+    var cursor = '<i class="cursor"></i>';
+    var esperar = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+    async function rodar() {
+      for (var s = 0; ; s = (s + 1) % sessoes.length) {
+        var feito = '';
+        for (var c = 0; c < sessoes[s].length; c++) {
+          var cmd = sessoes[s][c][0];
+          for (var i = 0; i <= cmd.length; i++) {
+            tela.innerHTML = feito + prompt + esc(cmd.slice(0, i)) + cursor;
+            await esperar(45 + Math.random() * 70);
+          }
+          await esperar(350);
+          feito += prompt + esc(cmd) + '\n' + saida(sessoes[s][c][1]);
+          tela.innerHTML = feito + prompt + cursor;
+          await esperar(900);
+        }
+        await esperar(2600);
+      }
+    }
+    rodar();
+  })();
+</script>
 
 </section>
 <section id="livro" class="secao" aria-labelledby="livro-titulo">
